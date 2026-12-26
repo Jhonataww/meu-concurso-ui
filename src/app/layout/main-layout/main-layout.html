@@ -1,0 +1,6 @@
+<main #content>
+  <router-outlet (activate)="onActivate()" />
+</main>
+@if (showNavigation()) {
+  <app-navigation [side]="isDesktop()" />
+}

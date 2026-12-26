@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+label {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+
+  &[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+}
+
+small {
+  color: var(--error);
+}

@@ -1,0 +1,46 @@
+<app-header heading="Questões">
+  <button type="button" class="icon-button" aria-label="Limpar filtros" (click)="state.clear()">
+    <app-icon name="clear" />
+  </button>
+</app-header>
+
+<app-page>
+  <app-search-bar
+    [value]="filters().query"
+    (valueChange)="state.update({ query: $event })"
+    (search)="search()"
+  />
+
+  <app-discipline-filter
+    [disciplines]="catalog.disciplines"
+    [selected]="filters().disciplines"
+    (selectedChange)="selectDisciplines($event)"
+  />
+
+  <app-grid>
+    <app-filter-section
+      heading="Conteúdo"
+      [options]="contents()"
+      [selected]="filters().contents"
+      (selectedChange)="selectContents($event)"
+    />
+
+    <app-filter-section
+      heading="Tópico Específico"
+      [options]="topics()"
+      [selected]="filters().topics"
+      (selectedChange)="state.update({ topics: $event })"
+    />
+
+    <app-filter-section
+      heading="Tag"
+      [options]="catalog.tags"
+      [selected]="filters().tags"
+      (selectedChange)="state.update({ tags: $event })"
+    />
+  </app-grid>
+</app-page>
+
+<div class="footer">
+  <button type="button" class="primary-button" (click)="search()">Buscar Questões</button>
+</div>

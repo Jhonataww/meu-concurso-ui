@@ -1,0 +1,58 @@
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+}
+
+.profile {
+  position: relative;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.logout {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  z-index: 5;
+  min-width: 110px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(23 33 43 / 15%);
+}
+
+.greeting {
+  flex: 1;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+}
+
+.shortcuts {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}

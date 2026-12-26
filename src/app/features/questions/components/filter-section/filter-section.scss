@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+section {
+  padding: 16px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--chip);
+  font-size: 0.8rem;
+  font-weight: 500;
+
+  &.selected {
+    background: var(--primary);
+    color: #fff;
+  }
+}

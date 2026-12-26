@@ -1,0 +1,33 @@
+<section aria-labelledby="statistics-title">
+  <div class="title">
+    <h2 id="statistics-title">Estatísticas</h2>
+    <span>(últimos 7 dias)</span>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Ajuda sobre as estatísticas"
+      [attr.aria-expanded]="helpOpen()"
+      (click)="toggleHelp()"
+    >
+      <app-icon name="help" />
+    </button>
+  </div>
+
+  @if (helpOpen()) {
+    <p class="help">Resumo do seu desempenho nas questões respondidas nos últimos 7 dias.</p>
+  }
+
+  <dl>
+    @for (item of items(); track item.id) {
+      <div class="card" [class.full]="item.fullWidth">
+        <dt>{{ item.label }}</dt>
+        <dd>
+          {{ item.value }}
+          @if (item.icon) {
+            <app-icon [name]="item.icon" [class]="item.tone" />
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</section>

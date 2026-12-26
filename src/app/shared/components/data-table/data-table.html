@@ -1,0 +1,44 @@
+<div class="scroll">
+  <table>
+    @if (caption()) {
+      <caption>
+        {{
+          caption()
+        }}
+      </caption>
+    }
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th scope="col" [style.text-align]="column.align" [style.width]="column.width">
+            {{ column.header }}
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track trackBy()(row); let index = $index) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            <td [style.text-align]="column.align">
+              @if (templates().get(column.key); as template) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    template;
+                    context: { $implicit: row, value: valueOf(column, row), index: index }
+                  "
+                />
+              } @else {
+                {{ valueOf(column, row) }}
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="columns().length">{{ emptyMessage() }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

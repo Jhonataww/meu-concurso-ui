@@ -1,0 +1,49 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: 24px 20px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+main {
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+:host.desktop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0;
+
+  .brand {
+    align-self: stretch;
+    background: var(--primary);
+    color: #fff;
+  }
+
+  img {
+    border: 2px solid #fff;
+    border-radius: 18px;
+  }
+
+  main {
+    padding: 0 24px;
+  }
+}

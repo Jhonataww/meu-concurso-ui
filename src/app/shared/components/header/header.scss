@@ -1,0 +1,36 @@
+@use 'responsive' as responsive;
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: block;
+  container-type: inline-size;
+  background: var(--card);
+}
+
+header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 56px;
+  padding: 4px 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+@include responsive.wide {
+  header {
+    padding-inline: 24px;
+  }
+
+  h1 {
+    text-align: left;
+    padding-left: 8px;
+  }
+}

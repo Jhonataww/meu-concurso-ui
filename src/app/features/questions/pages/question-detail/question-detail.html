@@ -1,0 +1,41 @@
+<app-header heading="Questão" backTo="/questoes" />
+
+<app-page>
+  @if (question(); as question) {
+    <fieldset class="card">
+      <legend>{{ question.statement }}</legend>
+      @for (alternative of question.alternatives; track $index) {
+        <label
+          [class.selected]="selected() === $index"
+          [class.correct]="answered() && question.correctIndex === $index"
+        >
+          <input
+            type="radio"
+            name="alternative"
+            [checked]="selected() === $index"
+            [disabled]="answered()"
+            (change)="selected.set($index)"
+          />
+          {{ alternative }}
+        </label>
+      }
+    </fieldset>
+
+    @if (answered()) {
+      <p role="status" [class.right]="selected() === question.correctIndex">
+        {{ selected() === question.correctIndex ? 'Resposta certa!' : 'Resposta errada.' }}
+      </p>
+    }
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="selected() === null || answered()"
+      (click)="answered.set(true)"
+    >
+      Responder
+    </button>
+  } @else {
+    <p>Questão não encontrada.</p>
+  }
+</app-page>

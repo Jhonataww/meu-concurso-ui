@@ -1,0 +1,19 @@
+@use 'responsive' as responsive;
+
+:host {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+
+  @include responsive.wide {
+    gap: 24px;
+    padding: 24px 32px;
+  }
+}

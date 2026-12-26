@@ -1,0 +1,18 @@
+<app-header heading="Resultados" backTo="/questoes" />
+
+<app-page>
+  <app-data-table
+    [columns]="columns"
+    [rows]="questions()"
+    [trackBy]="questionId"
+    emptyMessage="Nenhuma questão encontrada com esses filtros."
+  >
+    <ng-template appTableCell="statement" let-question>
+      <strong>{{ disciplineName(question.disciplineId) }}</strong>
+      <div>{{ question.statement }}</div>
+    </ng-template>
+    <ng-template appTableCell="action" let-question>
+      <a class="primary-button" [routerLink]="['/questoes', question.id]">Resolver</a>
+    </ng-template>
+  </app-data-table>
+</app-page>

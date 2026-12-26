@@ -1,0 +1,8 @@
+<app-filter-section
+  heading="Disciplina"
+  [options]="disciplines()"
+  [showAllChip]="false"
+  [(selected)]="selected"
+>
+  <button type="button" class="link-button" (click)="selectAll()">Selecionar todas</button>
+</app-filter-section>

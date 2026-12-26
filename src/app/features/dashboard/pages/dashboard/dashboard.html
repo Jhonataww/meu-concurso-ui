@@ -1,0 +1,45 @@
+<header>
+  <div class="profile">
+    <button
+      type="button"
+      class="avatar"
+      aria-label="Menu do usuário"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ initials() }}
+    </button>
+    @if (menuOpen()) {
+      <button type="button" class="logout" (click)="logout()">Sair</button>
+    }
+  </div>
+  <div class="greeting">
+    <h1>Olá, {{ name() }}</h1>
+    <p>Como vai você?</p>
+  </div>
+  <a routerLink="/notificacoes" class="icon-button" aria-label="Notificações">
+    <app-icon name="bell" />
+  </a>
+</header>
+
+<app-page>
+  <app-search-bar
+    placeholder="Procurar por questões..."
+    [showFilterButton]="true"
+    [(value)]="query"
+    (search)="search($event)"
+    (filter)="openFilters()"
+  />
+
+  <app-grid minItemWidth="30rem">
+    <app-promotional-banner />
+
+    <div class="shortcuts">
+      <app-dashboard-card label="Questões" icon="list" link="/questoes" color="var(--orange)" />
+      <app-dashboard-card label="Provas" icon="grid" link="/provas" />
+      <app-dashboard-card label="Plano" icon="calendar" link="/plano" />
+    </div>
+  </app-grid>
+
+  <app-statistics [items]="statistics" />
+</app-page>

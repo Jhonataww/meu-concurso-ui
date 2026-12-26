@@ -1,0 +1,7 @@
+$wide: 40rem;
+
+@mixin wide {
+  @container (min-width: #{$wide}) {
+    @content;
+  }
+}

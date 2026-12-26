@@ -1,0 +1,55 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+}
+
+label {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--chip);
+
+  &[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+}
+
+.password {
+  position: relative;
+
+  input {
+    padding-right: 48px;
+  }
+
+  button {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    color: var(--muted);
+  }
+}
+
+small,
+p {
+  margin: 0;
+  color: var(--error);
+}
+
+.primary-button {
+  margin-top: 16px;
+}

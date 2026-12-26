@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+section {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 150px;
+  padding: 0 14px 0 6px;
+  overflow: hidden;
+  background: var(--banner);
+  border-radius: 16px;
+}
+
+img {
+  width: clamp(90px, 30%, 120px);
+  height: auto;
+}
+
+div {
+  flex: 1;
+  align-self: center;
+  padding: 12px 0;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}

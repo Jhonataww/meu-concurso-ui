@@ -1,0 +1,46 @@
+<div class="login">
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="username">Usuário</label>
+    <input
+      id="username"
+      formControlName="username"
+      autocomplete="username"
+      autocapitalize="none"
+      [attr.aria-invalid]="isInvalid('username')"
+    />
+    @if (isInvalid('username')) {
+      <small>Informe o usuário.</small>
+    }
+
+    <label for="password">Senha</label>
+    <div class="password">
+      <input
+        id="password"
+        formControlName="password"
+        autocomplete="current-password"
+        [type]="showPassword() ? 'text' : 'password'"
+        [attr.aria-invalid]="isInvalid('password')"
+      />
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Mostrar senha"
+        [attr.aria-pressed]="showPassword()"
+        (click)="showPassword.set(!showPassword())"
+      >
+        <app-icon name="eye" />
+      </button>
+    </div>
+    @if (isInvalid('password')) {
+      <small>Informe a senha.</small>
+    }
+
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+
+    <button type="submit" class="primary-button" [disabled]="loading()">
+      {{ loading() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</div>

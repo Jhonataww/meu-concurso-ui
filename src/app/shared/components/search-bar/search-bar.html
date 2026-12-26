@@ -1,0 +1,17 @@
+<form role="search" (submit)="submit($event)">
+  <button type="submit" class="icon-button" aria-label="Pesquisar">
+    <app-icon name="search" />
+  </button>
+  <input
+    type="search"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="placeholder()"
+    (input)="value.set($any($event.target).value)"
+  />
+  @if (showFilterButton()) {
+    <button type="button" class="filter" aria-label="Filtros" (click)="filter.emit()">
+      <app-icon name="filter" />
+    </button>
+  }
+</form>

@@ -1,0 +1,15 @@
+<label [for]="id">{{ label() }}</label>
+<input
+  type="date"
+  [id]="id"
+  [value]="value()"
+  [min]="min()"
+  [max]="max()"
+  [disabled]="disabled()"
+  [attr.aria-invalid]="outOfRange()"
+  (input)="update($event)"
+  (blur)="onTouched()"
+/>
+@if (outOfRange()) {
+  <small role="alert">Data fora do período permitido.</small>
+}
