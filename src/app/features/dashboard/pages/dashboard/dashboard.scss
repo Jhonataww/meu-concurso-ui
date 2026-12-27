@@ -20,17 +20,30 @@ header {
   font-weight: 700;
 }
 
-.logout {
+.menu {
   position: absolute;
   top: 54px;
   left: 0;
   z-index: 5;
-  min-width: 110px;
-  min-height: 44px;
-  border: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  overflow: hidden;
   border-radius: 10px;
   background: var(--card);
   box-shadow: 0 4px 14px rgb(23 33 43 / 15%);
+
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .greeting {

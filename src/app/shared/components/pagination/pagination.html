@@ -1,0 +1,21 @@
+@if (totalPages() > 1) {
+  <nav aria-label="Paginação">
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="!hasPrevious()"
+      (click)="pageChange.emit(page() - 1)"
+    >
+      Anterior
+    </button>
+    <span>Página {{ page() + 1 }} de {{ totalPages() }} ({{ total() }})</span>
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="!hasNext()"
+      (click)="pageChange.emit(page() + 1)"
+    >
+      Próxima
+    </button>
+  </nav>
+}

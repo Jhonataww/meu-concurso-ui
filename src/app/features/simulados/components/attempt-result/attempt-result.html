@@ -1,0 +1,103 @@
+<section class="card section">
+  <div class="toolbar">
+    <h2>Resultado</h2>
+    <app-status-badge [value]="attempt().status" />
+  </div>
+
+  @if (attempt().status === 'AGUARDANDO_CORRECAO') {
+    <app-alert type="info">
+      Há {{ attempt().pendentesCorrecao }} questão(ões) aguardando correção do professor.
+    </app-alert>
+  }
+
+  <dl>
+    <div>
+      <dt>Acertos</dt>
+      <dd class="ok">{{ attempt().acertos }}</dd>
+    </div>
+    <div>
+      <dt>Erros</dt>
+      <dd class="bad">{{ attempt().erros }}</dd>
+    </div>
+    <div>
+      <dt>Em branco</dt>
+      <dd>{{ attempt().naoRespondidas }}</dd>
+    </div>
+    <div>
+      <dt>Pendentes</dt>
+      <dd>{{ attempt().pendentesCorrecao }}</dd>
+    </div>
+    <div>
+      <dt>Pontuação</dt>
+      <dd>{{ attempt().pontuacao ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>Aproveitamento</dt>
+      <dd>{{ attempt().percentual === undefined ? '—' : attempt().percentual + '%' }}</dd>
+    </div>
+    <div>
+      <dt>Tempo</dt>
+      <dd>{{ time() }}</dd>
+    </div>
+    <div>
+      <dt>Início</dt>
+      <dd>{{ attempt().inicio | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <div class="form-actions">
+    <a class="secondary-button" [routerLink]="['/simulados', attempt().idSimulado]">Ver simulado</a>
+    <a class="primary-button" routerLink="/estatisticas">Meus resultados</a>
+  </div>
+</section>
+
+@if (attempt().gabaritoLiberado) {
+  @for (question of questions(); track question.idQuestao; let position = $index) {
+    <article class="card section">
+      <div class="toolbar">
+        <small class="muted">Questão {{ position + 1 }} · {{ question.disciplina }}</small>
+        <span
+          class="verdict"
+          [class.ok]="question.correta === true"
+          [class.bad]="question.correta === false"
+        >
+          {{ verdict(question) }}
+        </span>
+      </div>
+      <p class="text">{{ question.enunciado }}</p>
+
+      @if (question.alternativas?.length) {
+        <ul class="alternatives">
+          @for (alternative of question.alternativas; track alternative.id) {
+            <li
+              [class.correct]="alternative.correta"
+              [class.chosen]="isSelected(question, alternative.id)"
+            >
+              <span class="code">{{ alternative.codigo }}</span>
+              <span>
+                {{ alternative.texto }}
+                @if (isSelected(question, alternative.id)) {
+                  <small class="muted">Sua resposta</small>
+                }
+                @if (alternative.justificativa) {
+                  <small class="muted">{{ alternative.justificativa }}</small>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      } @else if (question.respostaTexto) {
+        <p class="text answer">{{ question.respostaTexto }}</p>
+      }
+
+      @if (question.feedbackCorrecao) {
+        <app-alert type="info">{{ question.feedbackCorrecao }}</app-alert>
+      }
+      @if (question.resolucao) {
+        <p class="text resolution">{{ question.resolucao }}</p>
+      }
+    </article>
+  }
+} @else if (attempt().status !== 'AGUARDANDO_CORRECAO') {
+  <app-alert type="info">O gabarito deste simulado não foi liberado.</app-alert>
+}

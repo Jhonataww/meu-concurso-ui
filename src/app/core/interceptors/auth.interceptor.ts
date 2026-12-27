@@ -4,13 +4,15 @@ import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
-import { AUTH_URL } from '../services/http-auth-api';
+import { PUBLIC_AUTH_PATHS } from '../services/http-auth-api';
 
 const withToken = (request: HttpRequest<unknown>, token: string | null) =>
   token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith(`${environment.apiUrl}/`) || request.url.startsWith(`${AUTH_URL}/`)) {
+  const isPublic = PUBLIC_AUTH_PATHS.some((path) => request.url.startsWith(path));
+
+  if (!request.url.startsWith(`${environment.apiUrl}/`) || isPublic) {
     return next(request);
   }
 

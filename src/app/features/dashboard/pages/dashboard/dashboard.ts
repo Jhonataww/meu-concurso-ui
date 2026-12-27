@@ -6,8 +6,7 @@ import { PromotionalBanner } from '../../components/promotional-banner/promotion
 import { SearchBar } from '../../../../shared/components/search-bar/search-bar';
 import { Statistics } from '../../components/statistics/statistics';
 import { AuthService } from '../../../../core/services/auth.service';
-import { FilterStateService } from '../../../../core/services/filter-state.service';
-import { StatisticsService } from '../../services/statistics.service';
+import { DashboardStats } from '../../services/dashboard-stats';
 import { Grid } from '../../../../shared/components/grid/grid';
 import { Page } from '../../../../shared/components/page/page';
 
@@ -16,13 +15,15 @@ import { Page } from '../../../../shared/components/page/page';
   imports: [Page, Grid, RouterLink, DashboardCard, Icon, PromotionalBanner, SearchBar, Statistics],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
+  providers: [DashboardStats],
 })
 export class Dashboard {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly filterState = inject(FilterStateService);
 
-  protected readonly statistics = inject(StatisticsService).lastSevenDays;
+  protected readonly statistics = inject(DashboardStats).lastSevenDays;
+  protected readonly staff = this.auth.isStaff;
+  protected readonly admin = this.auth.isAdmin;
   protected readonly query = signal('');
   protected readonly menuOpen = signal(false);
   protected readonly name = computed(() => this.auth.user()?.name ?? '');
@@ -32,18 +33,15 @@ export class Dashboard {
   });
 
   protected search(query: string): void {
-    this.filterState.clear();
     this.router.navigate(['/questoes/resultados'], { queryParams: query ? { q: query } : {} });
   }
 
   protected openFilters(): void {
-    this.filterState.update({ query: this.query() });
-    this.router.navigate(['/questoes']);
+    this.router.navigate(['/questoes'], { queryParams: this.query() ? { q: this.query() } : {} });
   }
 
   protected logout(): void {
     this.auth.logout();
-    this.filterState.clear();
     this.router.navigate(['/login']);
   }
 }

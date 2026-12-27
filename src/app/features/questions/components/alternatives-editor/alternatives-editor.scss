@@ -1,0 +1,46 @@
+@use 'responsive' as responsive;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--background);
+}
+
+.correct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+button app-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+}
+
+@include responsive.wide {
+  .row {
+    grid-template-columns: 5rem 2fr 1.5fr auto auto;
+    align-items: end;
+  }
+}

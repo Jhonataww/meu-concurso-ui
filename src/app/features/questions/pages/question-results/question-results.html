@@ -1,18 +1,37 @@
 <app-header heading="Resultados" backTo="/questoes" />
 
 <app-page>
+  @if (questions.error()) {
+    <app-alert type="error">{{ questions.error() }}</app-alert>
+  }
+
   <app-data-table
-    [columns]="columns"
-    [rows]="questions()"
-    [trackBy]="questionId"
+    [columns]="columns()"
+    [rows]="rows()"
+    [trackBy]="trackById"
+    [caption]="questions.loading() ? 'Carregando...' : total() + ' questão(ões) encontrada(s)'"
     emptyMessage="Nenhuma questão encontrada com esses filtros."
   >
     <ng-template appTableCell="statement" let-question>
-      <strong>{{ disciplineName(question.disciplineId) }}</strong>
-      <div>{{ question.statement }}</div>
+      <strong>{{ question.disciplina ?? 'Sem disciplina' }}</strong>
+      @if (question.assunto) {
+        <span class="muted"> · {{ question.assunto }}</span>
+      }
+      <div>{{ excerpt(question.enunciado) }}</div>
+      <small class="muted">{{ difficultyLabel[question.dificuldade] }}</small>
+    </ng-template>
+    <ng-template appTableCell="status" let-question>
+      <app-status-badge [value]="question.status" />
     </ng-template>
     <ng-template appTableCell="action" let-question>
-      <a class="primary-button" [routerLink]="['/questoes', question.id]">Resolver</a>
+      <a class="primary-button" [routerLink]="['/questoes', question.id]">Ver</a>
     </ng-template>
   </app-data-table>
+
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [total]="total()"
+    (pageChange)="page.set($event)"
+  />
 </app-page>

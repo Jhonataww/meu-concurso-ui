@@ -1,0 +1,62 @@
+<app-header heading="Provas">
+  @if (staff()) {
+    <a routerLink="/provas/novo" class="icon-button" aria-label="Nova prova">
+      <app-icon name="plus" />
+    </a>
+  }
+</app-header>
+
+<app-page>
+  @if (contests.error()) {
+    <app-alert type="error">{{ contests.error() }}</app-alert>
+  }
+
+  <app-search-bar placeholder="Pesquisar prova..." (searched)="search($event)" />
+
+  <div class="filters">
+    <select
+      class="input"
+      aria-label="Tipo de avaliação"
+      (change)="setType($any($event.target).value)"
+    >
+      <option value="">Todos os tipos</option>
+      @for (option of types; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    @if (staff()) {
+      <select class="input" aria-label="Situação" (change)="setStatus($any($event.target).value)">
+        <option value="">Todas as situações</option>
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    }
+  </div>
+
+  <app-data-table
+    [columns]="columns()"
+    [rows]="contests.data().conteudo"
+    [trackBy]="trackById"
+    [caption]="contests.loading() ? 'Carregando...' : ''"
+    emptyMessage="Nenhuma prova encontrada."
+  >
+    <ng-template appTableCell="nome" let-contest>
+      <strong>{{ contest.nome }}</strong>
+      <small class="muted">{{ typeLabel[contest.tipo] }}</small>
+    </ng-template>
+    <ng-template appTableCell="status" let-contest>
+      <app-status-badge [value]="contest.status" />
+    </ng-template>
+    <ng-template appTableCell="action" let-contest>
+      <a class="primary-button" [routerLink]="['/provas', contest.id]">Ver</a>
+    </ng-template>
+  </app-data-table>
+
+  <app-pagination
+    [page]="contests.data().pagina"
+    [totalPages]="contests.data().totalPaginas"
+    [total]="contests.data().totalElementos"
+    (pageChange)="page.set($event)"
+  />
+</app-page>

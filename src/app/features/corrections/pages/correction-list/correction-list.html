@@ -1,0 +1,30 @@
+<app-header heading="Correções" />
+
+<app-page>
+  @if (attempts.error()) {
+    <app-alert type="error">{{ attempts.error() }}</app-alert>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="attempts.data().conteudo"
+    [trackBy]="trackById"
+    [caption]="attempts.loading() ? 'Carregando...' : ''"
+    emptyMessage="Nenhuma correção pendente."
+  >
+    <ng-template appTableCell="idUsuario" let-attempt>Aluno {{ attempt.idUsuario }}</ng-template>
+    <ng-template appTableCell="finalizacao" let-attempt>
+      {{ attempt.finalizacao ? (attempt.finalizacao | date: 'dd/MM/yyyy HH:mm') : '—' }}
+    </ng-template>
+    <ng-template appTableCell="action" let-attempt>
+      <a class="primary-button" [routerLink]="['/correcoes', attempt.id]">Corrigir</a>
+    </ng-template>
+  </app-data-table>
+
+  <app-pagination
+    [page]="attempts.data().pagina"
+    [totalPages]="attempts.data().totalPaginas"
+    [total]="attempts.data().totalElementos"
+    (pageChange)="page.set($event)"
+  />
+</app-page>

@@ -1,0 +1,25 @@
+.period {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  max-width: 30rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--chip);
+    font-weight: 500;
+
+    &.active {
+      background: var(--primary);
+      color: #fff;
+    }
+  }
+}

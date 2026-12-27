@@ -4,6 +4,6 @@ export const STATISTICS_ROUTES: Routes = [
   {
     path: '',
     title: 'Estatísticas | MEU Concurso',
-    loadComponent: () => import('./pages/history/history').then((m) => m.History),
+    loadComponent: () => import('./pages/results/results').then((m) => m.Results),
   },
 ];

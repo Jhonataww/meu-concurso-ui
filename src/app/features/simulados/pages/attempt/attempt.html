@@ -1,0 +1,17 @@
+<app-header [heading]="attempt.data()?.nomeSimulado ?? 'Tentativa'" [backTo]="'/simulados'" />
+
+<app-page>
+  @if (attempt.error()) {
+    <app-alert type="error">{{ attempt.error() }}</app-alert>
+  }
+
+  @if (attempt.data(); as current) {
+    @if (current.status === 'EM_ANDAMENTO') {
+      <app-attempt-run [attempt]="current" (changed)="attempt.reload()" />
+    } @else {
+      <app-attempt-result [attempt]="current" />
+    }
+  } @else if (attempt.loading()) {
+    <p class="muted">Carregando...</p>
+  }
+</app-page>

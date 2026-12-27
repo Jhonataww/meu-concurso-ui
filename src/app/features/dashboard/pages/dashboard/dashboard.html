@@ -10,7 +10,10 @@
       {{ initials() }}
     </button>
     @if (menuOpen()) {
-      <button type="button" class="logout" (click)="logout()">Sair</button>
+      <div class="menu">
+        <a routerLink="/perfil">Perfil</a>
+        <button type="button" (click)="logout()">Sair</button>
+      </div>
     }
   </div>
   <div class="greeting">
@@ -27,7 +30,7 @@
     placeholder="Procurar por questões..."
     [showFilterButton]="true"
     [(value)]="query"
-    (search)="search($event)"
+    (searched)="search($event)"
     (filter)="openFilters()"
   />
 
@@ -36,10 +39,17 @@
 
     <div class="shortcuts">
       <app-dashboard-card label="Questões" icon="list" link="/questoes" color="var(--orange)" />
+      <app-dashboard-card label="Simulados" icon="exam" link="/simulados" />
       <app-dashboard-card label="Provas" icon="grid" link="/provas" />
       <app-dashboard-card label="Plano" icon="calendar" link="/plano" />
+      @if (staff()) {
+        <app-dashboard-card label="Correções" icon="edit" link="/correcoes" />
+      }
+      @if (admin()) {
+        <app-dashboard-card label="Usuários" icon="user" link="/usuarios" />
+      }
     </div>
   </app-grid>
 
-  <app-statistics [items]="statistics" />
+  <app-statistics [items]="statistics()" />
 </app-page>

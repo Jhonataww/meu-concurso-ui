@@ -1,5 +1,5 @@
 import { Component, input, model } from '@angular/core';
-import { FilterOption } from '../../../../core/models/filter.model';
+import { FilterOption } from '../../models/question-filters.model';
 
 @Component({
   selector: 'app-filter-section',

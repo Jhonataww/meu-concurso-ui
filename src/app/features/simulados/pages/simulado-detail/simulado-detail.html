@@ -1,0 +1,158 @@
+<app-header heading="Simulado" backTo="/simulados" />
+
+<app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+  @if (feedback()) {
+    <app-alert type="success">{{ feedback() }}</app-alert>
+  }
+
+  @if (simulado(); as simulado) {
+    <article class="card section">
+      <div class="toolbar">
+        <h2>{{ simulado.nome }}</h2>
+        @if (staff()) {
+          <app-status-badge [value]="simulado.status" />
+        }
+      </div>
+      @if (simulado.descricao) {
+        <p class="muted">{{ simulado.descricao }}</p>
+      }
+      <dl>
+        <div>
+          <dt>Tipo</dt>
+          <dd>{{ typeLabel[simulado.tipo] }}</dd>
+        </div>
+        <div>
+          <dt>Questões</dt>
+          <dd>
+            @if (simulado.selecao === 'ALEATORIA') {
+              {{ simulado.questoesSortear }} sorteadas
+            } @else {
+              {{ selectionLabel[simulado.selecao] }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Tempo</dt>
+          <dd>
+            {{ simulado.tempoLimiteMinutos ? simulado.tempoLimiteMinutos + ' min' : 'Livre' }}
+          </dd>
+        </div>
+        <div>
+          <dt>Tentativas</dt>
+          <dd>{{ simulado.tentativasPermitidas ?? 'Ilimitadas' }}</dd>
+        </div>
+        @if (simulado.disponivelFim) {
+          <div>
+            <dt>Disponível até</dt>
+            <dd>{{ simulado.disponivelFim | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (simulado.status === 'PUBLICADO') {
+        <div class="form-actions">
+          <button type="button" class="primary-button" [disabled]="busy()" (click)="start()">
+            {{ attempts.data().conteudo.length ? 'Iniciar ou continuar' : 'Iniciar simulado' }}
+          </button>
+        </div>
+      }
+    </article>
+
+    @if (staff()) {
+      <div class="form-actions">
+        <a class="secondary-button" [routerLink]="['/simulados', simulado.id, 'editar']">Editar</a>
+        @if (simulado.status === 'RASCUNHO') {
+          <button type="button" class="primary-button" [disabled]="busy()" (click)="publish()">
+            Publicar
+          </button>
+        }
+        @if (simulado.status === 'PUBLICADO') {
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="close()">
+            Encerrar
+          </button>
+        }
+        @if (simulado.status !== 'INATIVO') {
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="deactivate()">
+            Inativar
+          </button>
+        }
+        <button type="button" class="danger-button" [disabled]="busy()" (click)="remove()">
+          Excluir
+        </button>
+      </div>
+
+      <section class="section card">
+        <h3>Questões do simulado</h3>
+        <app-data-table
+          [columns]="questionColumns"
+          [rows]="questions.data()"
+          [trackBy]="trackById"
+          emptyMessage="Nenhuma questão vinculada."
+        >
+          <ng-template appTableCell="enunciado" let-question>
+            <strong>{{ question.disciplina ?? 'Sem disciplina' }}</strong>
+            <div>{{ excerpt(question.enunciado) }}</div>
+          </ng-template>
+          <ng-template appTableCell="action" let-question>
+            <button type="button" class="secondary-button" (click)="removeQuestion(question)">
+              Remover
+            </button>
+          </ng-template>
+        </app-data-table>
+
+        <h3>Adicionar questão</h3>
+        <app-search-bar
+          placeholder="Buscar questão publicada..."
+          (searched)="searchText.set($event)"
+        />
+        @if (searchText()) {
+          <app-data-table
+            [columns]="candidateColumns"
+            [rows]="available()"
+            [trackBy]="trackById"
+            emptyMessage="Nenhuma questão publicada encontrada."
+          >
+            <ng-template appTableCell="enunciado" let-question>
+              <strong>{{ question.disciplina ?? 'Sem disciplina' }}</strong>
+              <div>{{ excerpt(question.enunciado) }}</div>
+            </ng-template>
+            <ng-template appTableCell="action" let-question>
+              <button type="button" class="primary-button" (click)="addQuestion(question)">
+                Adicionar
+              </button>
+            </ng-template>
+          </app-data-table>
+        }
+      </section>
+    }
+
+    <app-data-table
+      [columns]="attemptColumns"
+      [rows]="attempts.data().conteudo"
+      [trackBy]="trackById"
+      caption="Minhas tentativas"
+      emptyMessage="Você ainda não fez este simulado."
+    >
+      <ng-template appTableCell="inicio" let-attempt>{{
+        attempt.inicio | date: 'dd/MM/yyyy HH:mm'
+      }}</ng-template>
+      <ng-template appTableCell="status" let-attempt
+        ><app-status-badge [value]="attempt.status"
+      /></ng-template>
+      <ng-template appTableCell="percentual" let-attempt>
+        {{ attempt.percentual === null ? '—' : attempt.percentual + '%' }}
+      </ng-template>
+      <ng-template appTableCell="action" let-attempt>
+        <a class="secondary-button" [routerLink]="['/tentativas', attempt.id]">Abrir</a>
+      </ng-template>
+    </app-data-table>
+  } @else if (loaded.loading()) {
+    <p class="muted">Carregando...</p>
+  }
+</app-page>

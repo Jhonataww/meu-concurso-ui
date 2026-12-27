@@ -35,6 +35,13 @@
       <small>Informe a senha.</small>
     }
 
+    @if (trocada() !== undefined) {
+      <p role="status" class="notice">Senha alterada. Entre novamente com a nova senha.</p>
+    }
+    @if (redefinida() !== undefined) {
+      <p role="status" class="notice">Senha redefinida. Entre com a nova senha.</p>
+    }
+
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }
@@ -42,5 +49,6 @@
     <button type="submit" class="primary-button" [disabled]="loading()">
       {{ loading() ? 'Entrando...' : 'Entrar' }}
     </button>
+    <a routerLink="/esqueci-senha" class="link-button">Esqueci minha senha</a>
   </form>
 </div>

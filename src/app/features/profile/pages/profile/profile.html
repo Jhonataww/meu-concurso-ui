@@ -1,0 +1,92 @@
+<app-header heading="Perfil" />
+
+<app-page>
+  @if (user(); as user) {
+    <section class="card section">
+      <h2>{{ user.name }}</h2>
+      <dl>
+        <div>
+          <dt>Usuário</dt>
+          <dd>{{ user.username }}</dd>
+        </div>
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ user.email }}</dd>
+        </div>
+        <div>
+          <dt>Perfis</dt>
+          <dd>
+            @for (perfil of user.perfis; track perfil) {
+              <span class="chip">{{ profileLabel[perfil] }}</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
+
+  <form class="card section" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>Alterar senha</h2>
+    <p class="muted">Ao alterar a senha, todas as sessões são encerradas e você entra novamente.</p>
+
+    <div class="form-grid">
+      <app-field
+        label="Senha atual"
+        controlId="senhaAtual"
+        [required]="true"
+        [error]="fieldError(form.controls.senhaAtual)"
+      >
+        <input
+          id="senhaAtual"
+          type="password"
+          class="input"
+          formControlName="senhaAtual"
+          autocomplete="current-password"
+        />
+      </app-field>
+      <app-field
+        label="Nova senha"
+        controlId="novaSenha"
+        [required]="true"
+        [error]="fieldError(form.controls.novaSenha)"
+        hint="Mínimo de 8 caracteres, com letras e números."
+      >
+        <input
+          id="novaSenha"
+          type="password"
+          class="input"
+          formControlName="novaSenha"
+          autocomplete="new-password"
+        />
+      </app-field>
+      <app-field
+        label="Confirmar nova senha"
+        controlId="confirmacao"
+        [required]="true"
+        [error]="fieldError(form.controls.confirmacao)"
+      >
+        <input
+          id="confirmacao"
+          type="password"
+          class="input"
+          formControlName="confirmacao"
+          autocomplete="new-password"
+        />
+      </app-field>
+    </div>
+
+    @if (error()) {
+      <app-alert type="error">{{ error() }}</app-alert>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="primary-button" [disabled]="loading()">
+        {{ loading() ? 'Salvando...' : 'Alterar senha' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="form-actions">
+    <button type="button" class="danger-button" (click)="logout()">Sair da conta</button>
+  </div>
+</app-page>

@@ -1,18 +1,21 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { messageOf, statusOf } from '../../../../core/http/api-error';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, Icon],
+  imports: [ReactiveFormsModule, Icon, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
   readonly returnUrl = input<string>();
+  readonly trocada = input<string>();
+  readonly redefinida = input<string>();
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -39,11 +42,11 @@ export class Login {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => this.router.navigateByUrl(this.safeReturnUrl()),
-        error: (error: { status?: number }) =>
+        error: (error) =>
           this.error.set(
-            error.status === 401
+            statusOf(error) === 401
               ? 'Usuário ou senha inválidos.'
-              : 'Não foi possível entrar. Tente novamente.',
+              : messageOf(error, 'Não foi possível entrar. Tente novamente.'),
           ),
       });
   }

@@ -1,0 +1,150 @@
+<app-header [heading]="questionId() ? 'Editar questão' : 'Nova questão'" backTo="/questoes" />
+
+<app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+  @if (notice()) {
+    <app-alert type="success">{{ notice() }}</app-alert>
+  }
+
+  <form class="card section" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <app-field label="Origem" controlId="origem">
+        <select id="origem" class="input" formControlName="origem">
+          @for (option of origins; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field
+        label="Concurso"
+        controlId="idConcurso"
+        [required]="form.controls.origem.value === 'PROVA_OFICIAL'"
+        [error]="fieldError(form.controls.idConcurso)"
+      >
+        <select id="idConcurso" class="input" formControlName="idConcurso">
+          <option [ngValue]="null">Nenhum</option>
+          @for (contest of contests.data().conteudo; track contest.id) {
+            <option [ngValue]="contest.id">{{ contest.nome }} ({{ contest.anoProva }})</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field label="Caderno" controlId="caderno" hint="Em branco usa o caderno único.">
+        <input id="caderno" class="input" formControlName="caderno" />
+      </app-field>
+
+      <app-field
+        label="Número"
+        controlId="numero"
+        [required]="form.controls.origem.value === 'PROVA_OFICIAL'"
+        [error]="fieldError(form.controls.numero)"
+      >
+        <input id="numero" type="number" class="input" formControlName="numero" />
+      </app-field>
+
+      <app-field label="Tipo" controlId="tipo">
+        <select id="tipo" class="input" formControlName="tipo">
+          @for (option of types; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field label="Correção" controlId="tipoCorrecao">
+        <select id="tipoCorrecao" class="input" formControlName="tipoCorrecao">
+          @for (option of correctionOptions(); track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field
+        label="Disciplina"
+        controlId="disciplina"
+        [required]="true"
+        [error]="fieldError(form.controls.disciplina)"
+      >
+        <input id="disciplina" class="input" formControlName="disciplina" />
+      </app-field>
+
+      <app-field label="Assunto" controlId="assunto" [error]="fieldError(form.controls.assunto)">
+        <input id="assunto" class="input" formControlName="assunto" />
+      </app-field>
+
+      <app-field label="Dificuldade" controlId="dificuldade">
+        <select id="dificuldade" class="input" formControlName="dificuldade">
+          @for (option of difficulties; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field
+        label="Pontuação"
+        controlId="pontuacao"
+        [error]="fieldError(form.controls.pontuacao)"
+      >
+        <input id="pontuacao" type="number" step="0.01" class="input" formControlName="pontuacao" />
+      </app-field>
+
+      <app-field class="wide" label="Texto base" controlId="textoBase">
+        <textarea id="textoBase" class="input" formControlName="textoBase"></textarea>
+      </app-field>
+
+      <app-field
+        class="wide"
+        label="Enunciado"
+        controlId="enunciado"
+        [required]="true"
+        [error]="fieldError(form.controls.enunciado)"
+      >
+        <textarea id="enunciado" class="input" formControlName="enunciado"></textarea>
+      </app-field>
+
+      <app-field class="wide" label="Resolução" controlId="resolucao">
+        <textarea id="resolucao" class="input" formControlName="resolucao"></textarea>
+      </app-field>
+
+      <app-field class="wide" label="Análise do professor" controlId="analiseProfessor">
+        <textarea id="analiseProfessor" class="input" formControlName="analiseProfessor"></textarea>
+      </app-field>
+
+      <app-field label="Fonte" controlId="fonte" [error]="fieldError(form.controls.fonte)">
+        <input id="fonte" class="input" formControlName="fonte" />
+      </app-field>
+
+      <app-field
+        label="Endereço da fonte"
+        controlId="urlFonte"
+        [error]="fieldError(form.controls.urlFonte)"
+      >
+        <input id="urlFonte" class="input" formControlName="urlFonte" />
+      </app-field>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary-button" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="primary-button" [disabled]="saving()">
+        {{ saving() ? 'Salvando...' : questionId() ? 'Salvar' : 'Criar rascunho' }}
+      </button>
+    </div>
+  </form>
+
+  @if (questionId(); as id) {
+    @if (hasAlternatives()) {
+      <app-alternatives-editor
+        [questionId]="id"
+        [tipoCorrecao]="form.controls.tipoCorrecao.value"
+        [maxItems]="maxAlternatives()"
+      />
+    }
+  } @else if (hasAlternatives()) {
+    <app-alert type="info">As alternativas são cadastradas depois de salvar o rascunho.</app-alert>
+  }
+</app-page>

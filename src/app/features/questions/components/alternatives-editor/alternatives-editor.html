@@ -1,0 +1,59 @@
+<section class="card section" aria-label="Alternativas">
+  <div class="toolbar">
+    <h2>Alternativas</h2>
+    @if (canAdd()) {
+      <button type="button" class="secondary-button" (click)="add()">
+        <app-icon name="plus" /> Adicionar
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+  @if (notice()) {
+    <app-alert type="success">{{ notice() }}</app-alert>
+  }
+
+  @for (row of rows.controls; track row; let index = $index) {
+    <form class="row" [formGroup]="row" (ngSubmit)="save(index)">
+      <app-field
+        class="code"
+        label="Código"
+        [controlId]="'alt-code-' + index"
+        [error]="fieldError(row.controls.codigo)"
+      >
+        <input class="input" [id]="'alt-code-' + index" formControlName="codigo" />
+      </app-field>
+      <app-field
+        class="text"
+        label="Texto"
+        [controlId]="'alt-text-' + index"
+        [error]="fieldError(row.controls.texto)"
+      >
+        <input class="input" [id]="'alt-text-' + index" formControlName="texto" />
+      </app-field>
+      <app-field class="note" label="Justificativa" [controlId]="'alt-note-' + index">
+        <input class="input" [id]="'alt-note-' + index" formControlName="justificativa" />
+      </app-field>
+      <label class="correct">
+        <input type="checkbox" formControlName="correta" (change)="markSingle(index)" />
+        Correta
+      </label>
+      <div class="buttons">
+        <button type="submit" class="primary-button" [disabled]="busy()">Salvar</button>
+        <button type="button" class="icon-button" aria-label="Subir" (click)="move(index, -1)">
+          ↑
+        </button>
+        <button type="button" class="icon-button" aria-label="Descer" (click)="move(index, 1)">
+          ↓
+        </button>
+        <button type="button" class="icon-button" aria-label="Remover" (click)="remove(index)">
+          <app-icon name="trash" />
+        </button>
+      </div>
+    </form>
+  } @empty {
+    <p class="muted">Nenhuma alternativa cadastrada.</p>
+  }
+</section>

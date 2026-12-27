@@ -8,7 +8,9 @@ export class TokenStorage {
   read(): AuthSession | null {
     try {
       const session = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? 'null');
-      return session?.accessToken && session.refreshToken && session.user ? session : null;
+      return session?.accessToken && session.refreshToken && Array.isArray(session.user?.perfis)
+        ? session
+        : null;
     } catch {
       return null;
     }

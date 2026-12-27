@@ -1,0 +1,96 @@
+<app-header [heading]="id() ? 'Editar prova' : 'Nova prova'" backTo="/provas" />
+
+<app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+
+  <form class="card section" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <app-field label="Tipo de avaliação" controlId="tipo">
+        <select id="tipo" class="input" formControlName="tipo">
+          @for (option of types; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field
+        label="Nome"
+        controlId="nome"
+        [required]="true"
+        [error]="fieldError(form.controls.nome)"
+      >
+        <input id="nome" class="input" formControlName="nome" />
+      </app-field>
+
+      <app-field label="Sigla" controlId="sigla" [error]="fieldError(form.controls.sigla)">
+        <input id="sigla" class="input" formControlName="sigla" />
+      </app-field>
+
+      <app-field
+        label="Referência"
+        controlId="referencia"
+        [error]="fieldError(form.controls.referencia)"
+      >
+        <input id="referencia" class="input" formControlName="referencia" />
+      </app-field>
+
+      <app-field label="Órgão" controlId="orgao" [error]="fieldError(form.controls.orgao)">
+        <input id="orgao" class="input" formControlName="orgao" />
+      </app-field>
+
+      <app-field label="Banca" controlId="banca" [error]="fieldError(form.controls.banca)">
+        <input id="banca" class="input" formControlName="banca" />
+      </app-field>
+
+      <app-field label="Edital" controlId="edital" [error]="fieldError(form.controls.edital)">
+        <input id="edital" class="input" formControlName="edital" />
+      </app-field>
+
+      <app-field
+        label="Ano da prova"
+        controlId="anoProva"
+        [required]="true"
+        [error]="fieldError(form.controls.anoProva)"
+      >
+        <input id="anoProva" type="number" class="input" formControlName="anoProva" />
+      </app-field>
+
+      <app-field
+        label="Ano de exercício"
+        controlId="anoExercicio"
+        [error]="fieldError(form.controls.anoExercicio)"
+      >
+        <input id="anoExercicio" type="number" class="input" formControlName="anoExercicio" />
+      </app-field>
+
+      <app-field label="Data da prova" controlId="dataProva">
+        <input id="dataProva" type="date" class="input" formControlName="dataProva" />
+      </app-field>
+
+      <app-field
+        class="wide"
+        label="Endereço do edital"
+        controlId="urlEdital"
+        [error]="fieldError(form.controls.urlEdital)"
+      >
+        <input id="urlEdital" class="input" formControlName="urlEdital" />
+      </app-field>
+
+      <app-field class="wide" label="Descrição" controlId="descricao">
+        <textarea id="descricao" class="input" formControlName="descricao"></textarea>
+      </app-field>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary-button" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="primary-button" [disabled]="saving()">
+        {{ saving() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</app-page>

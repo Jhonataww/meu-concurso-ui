@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
-import { AuthSession, Credentials } from '../models/auth.model';
+import { AuthSession, Credentials, Perfil, STAFF } from '../models/auth.model';
 import { AuthApi } from './auth-api';
 import { TokenStorage } from './token-storage';
 
@@ -13,6 +13,9 @@ export class AuthService {
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly isAuthenticated = computed(() => this.session() !== null);
+  readonly perfis = computed<Perfil[]>(() => this.session()?.user.perfis ?? []);
+  readonly isStaff = computed(() => this.perfis().some((perfil) => STAFF.includes(perfil)));
+  readonly isAdmin = computed(() => this.perfis().includes('ADMIN'));
 
   get accessToken(): string | null {
     return this.session()?.accessToken ?? null;
@@ -23,6 +26,26 @@ export class AuthService {
       tap((session) => this.save(session)),
       map(() => undefined),
     );
+  }
+
+  hasAnyRole(perfis: readonly Perfil[]): boolean {
+    return perfis.length === 0 || perfis.some((perfil) => this.perfis().includes(perfil));
+  }
+
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.api.changePassword(currentPassword, newPassword).pipe(tap(() => this.clear()));
+  }
+
+  forgotPassword(email: string): Observable<void> {
+    return this.api.forgotPassword(email);
+  }
+
+  validateResetToken(token: string): Observable<boolean> {
+    return this.api.validateResetToken(token);
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.api.resetPassword(token, newPassword);
   }
 
   ensureSession(): Observable<boolean> {

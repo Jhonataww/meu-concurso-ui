@@ -1,50 +1,83 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { remote } from '../../../../core/http/remote';
+import { DIFICULDADE_LABEL, QuestaoResumo } from '../../../../core/models/question.model';
+import { AuthService } from '../../../../core/services/auth.service';
+import { Alert } from '../../../../shared/components/alert/alert';
 import { DataTable } from '../../../../shared/components/data-table/data-table';
 import { TableColumn } from '../../../../shared/components/data-table/data-table.model';
-import { TableCell } from '../../../../shared/directives/table-cell.directive';
 import { Header } from '../../../../shared/components/header/header';
-import { Question } from '../../models/question.model';
-import { CatalogService } from '../../services/catalog.service';
-import { QuestionService } from '../../services/question.service';
-
-const split = (value?: string) => value?.split(',').filter(Boolean) ?? [];
 import { Page } from '../../../../shared/components/page/page';
+import { Pagination } from '../../../../shared/components/pagination/pagination';
+import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { TableCell } from '../../../../shared/directives/table-cell.directive';
+import { filtersFromQuery } from '../../models/question-filters.model';
+import { QuestionBank } from '../../services/question-bank.service';
+import { filterQuestions } from '../../services/question-filter';
+
+const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-question-results',
-  imports: [Page, RouterLink, DataTable, TableCell, Header],
+  imports: [Alert, DataTable, Header, Page, Pagination, RouterLink, StatusBadge, TableCell],
   templateUrl: './question-results.html',
   styleUrl: './question-results.scss',
 })
 export class QuestionResults {
   readonly q = input<string>();
-  readonly disciplinas = input<string>();
-  readonly conteudos = input<string>();
-  readonly topicos = input<string>();
-  readonly tags = input<string>();
+  readonly disciplinas = input<string | string[]>();
+  readonly assuntos = input<string | string[]>();
+  readonly dificuldades = input<string | string[]>();
+  readonly concursos = input<string | string[]>();
+  readonly situacoes = input<string | string[]>();
 
-  private readonly questionService = inject(QuestionService);
-  private readonly disciplines = inject(CatalogService).disciplines;
+  private readonly bank = inject(QuestionBank);
 
-  protected readonly questions = computed(() =>
-    this.questionService.search({
-      query: this.q() ?? '',
-      disciplines: split(this.disciplinas()),
-      contents: split(this.conteudos()),
-      topics: split(this.topicos()),
-      tags: split(this.tags()),
-    }),
+  protected readonly staff = inject(AuthService).isStaff;
+  protected readonly questions = remote(
+    () => true,
+    () => this.bank.all(),
+    [],
+  );
+  protected readonly page = signal(0);
+  protected readonly difficultyLabel: Record<string, string> = DIFICULDADE_LABEL;
+
+  private readonly filtered = computed(() =>
+    filterQuestions(
+      this.questions.data(),
+      filtersFromQuery({
+        q: this.q(),
+        disciplinas: this.disciplinas(),
+        assuntos: this.assuntos(),
+        dificuldades: this.dificuldades(),
+        concursos: this.concursos(),
+        situacoes: this.situacoes(),
+      }),
+    ),
   );
 
-  protected readonly columns: TableColumn<Question>[] = [
+  protected readonly total = computed(() => this.filtered().length);
+  protected readonly totalPages = computed(() => Math.ceil(this.total() / PAGE_SIZE));
+  protected readonly rows = computed(() =>
+    this.filtered().slice(this.page() * PAGE_SIZE, (this.page() + 1) * PAGE_SIZE),
+  );
+
+  protected readonly columns = computed<TableColumn<QuestaoResumo>[]>(() => [
     { key: 'statement', header: 'Questão' },
-    { key: 'action', header: 'Ação', align: 'right', width: '1%' },
-  ];
+    ...(this.staff() ? [{ key: 'status', header: 'Situação' }] : []),
+    { key: 'action', header: 'Ação', align: 'right' as const, width: '1%' },
+  ]);
 
-  protected readonly questionId = (question: Question) => question.id;
+  protected readonly trackById = (question: QuestaoResumo) => question.id;
 
-  protected disciplineName(id: string): string {
-    return this.disciplines.find((discipline) => discipline.id === id)?.label ?? '';
+  constructor() {
+    effect(() => {
+      this.filtered();
+      untracked(() => this.page.set(0));
+    });
+  }
+
+  protected excerpt(text: string): string {
+    return text.length > 180 ? `${text.slice(0, 180)}…` : text;
   }
 }

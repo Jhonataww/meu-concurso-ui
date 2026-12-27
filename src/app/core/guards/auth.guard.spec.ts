@@ -1,9 +1,12 @@
+import { HttpBackend, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { appConfig } from '../../app.config';
+import { AuthApi } from '../services/auth-api';
 import { AuthService } from '../services/auth.service';
+import { MockAuthApi } from '../services/mock-auth-api';
 
 const PROTECTED = [
   '/',
@@ -14,6 +17,14 @@ const PROTECTED = [
   '/material-extra',
   '/turmas',
   '/provas',
+  '/provas/novo',
+  '/simulados',
+  '/simulados/1',
+  '/tentativas/1',
+  '/correcoes',
+  '/usuarios',
+  '/perfil',
+  '/questoes/nova',
   '/plano',
   '/notificacoes',
   '/rota-inexistente',
@@ -22,7 +33,23 @@ const PROTECTED = [
 describe('proteção de rotas', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: appConfig.providers });
+    TestBed.configureTestingModule({
+      providers: [
+        ...appConfig.providers,
+        { provide: AuthApi, useClass: MockAuthApi },
+        {
+          provide: HttpBackend,
+          useValue: {
+            handle: () =>
+              of(
+                new HttpResponse({
+                  body: { conteudo: [], pagina: 0, tamanho: 0, totalElementos: 0, totalPaginas: 0 },
+                }),
+              ),
+          },
+        },
+      ],
+    });
   });
 
   it.each(PROTECTED)('redireciona %s para o login sem sessão', async (url) => {
@@ -44,6 +71,31 @@ describe('proteção de rotas', () => {
     auth.logout();
     await harness.navigateByUrl('/turmas');
     expect(TestBed.inject(Router).url.startsWith('/login')).toBe(true);
+  });
+
+  it.each(['/esqueci-senha', '/redefinir-senha'])(
+    'permite %s sem sessão e redireciona com sessão',
+    async (url) => {
+      const harness = await RouterTestingHarness.create(url);
+      expect(TestBed.inject(Router).url.startsWith(url)).toBe(true);
+
+      await firstValueFrom(
+        TestBed.inject(AuthService).login({ username: 'admin', password: 'admin' }),
+      );
+      await harness.navigateByUrl('/perfil');
+      await harness.navigateByUrl(url);
+      expect(TestBed.inject(Router).url).toBe('/');
+    },
+  );
+
+  it('expõe os perfis do usuário autenticado', async () => {
+    const auth = TestBed.inject(AuthService);
+    await firstValueFrom(auth.login({ username: 'admin', password: 'admin' }));
+
+    expect(auth.isAdmin()).toBe(true);
+    expect(auth.isStaff()).toBe(true);
+    expect(auth.hasAnyRole(['ALUNO'])).toBe(false);
+    expect(auth.hasAnyRole(['ADMIN'])).toBe(true);
   });
 
   it('recusa credenciais inválidas', async () => {

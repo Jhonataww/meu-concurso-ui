@@ -1,0 +1,118 @@
+<app-header [heading]="id() ? 'Editar simulado' : 'Novo simulado'" backTo="/simulados" />
+
+<app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+
+  <form class="card section" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <app-field
+        class="wide"
+        label="Nome"
+        controlId="nome"
+        [required]="true"
+        [error]="fieldError(form.controls.nome)"
+      >
+        <input id="nome" class="input" formControlName="nome" />
+      </app-field>
+
+      <app-field class="wide" label="Descrição" controlId="descricao">
+        <textarea id="descricao" class="input" formControlName="descricao"></textarea>
+      </app-field>
+
+      <app-field label="Tipo" controlId="tipo">
+        <select id="tipo" class="input" formControlName="tipo">
+          @for (option of types; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      <app-field label="Seleção das questões" controlId="selecao">
+        <select id="selecao" class="input" formControlName="selecao">
+          @for (option of selections; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-field>
+
+      @if (random()) {
+        <app-field
+          label="Questões a sortear"
+          controlId="questoesSortear"
+          [required]="true"
+          [error]="fieldError(form.controls.questoesSortear)"
+        >
+          <input
+            id="questoesSortear"
+            type="number"
+            class="input"
+            formControlName="questoesSortear"
+          />
+        </app-field>
+      }
+
+      <app-field
+        label="Tempo limite (minutos)"
+        controlId="tempoLimiteMinutos"
+        hint="Em branco: sem limite."
+        [error]="fieldError(form.controls.tempoLimiteMinutos)"
+      >
+        <input
+          id="tempoLimiteMinutos"
+          type="number"
+          class="input"
+          formControlName="tempoLimiteMinutos"
+        />
+      </app-field>
+
+      <app-field
+        label="Tentativas permitidas"
+        controlId="tentativasPermitidas"
+        hint="Em branco: ilimitadas."
+        [error]="fieldError(form.controls.tentativasPermitidas)"
+      >
+        <input
+          id="tentativasPermitidas"
+          type="number"
+          class="input"
+          formControlName="tentativasPermitidas"
+        />
+      </app-field>
+
+      <app-field label="Disponível a partir de" controlId="disponivelInicio">
+        <input
+          id="disponivelInicio"
+          type="datetime-local"
+          class="input"
+          formControlName="disponivelInicio"
+        />
+      </app-field>
+
+      <app-field label="Disponível até" controlId="disponivelFim">
+        <input
+          id="disponivelFim"
+          type="datetime-local"
+          class="input"
+          formControlName="disponivelFim"
+        />
+      </app-field>
+
+      <label class="wide check">
+        <input type="checkbox" formControlName="exibirGabarito" />
+        Exibir o gabarito ao aluno depois de finalizar
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary-button" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="primary-button" [disabled]="saving()">
+        {{ saving() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</app-page>

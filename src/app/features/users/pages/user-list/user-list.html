@@ -1,0 +1,50 @@
+<app-header heading="Usuários">
+  <a routerLink="/usuarios/novo" class="icon-button" aria-label="Novo usuário">
+    <app-icon name="plus" />
+  </a>
+</app-header>
+
+<app-page>
+  @if (users.error()) {
+    <app-alert type="error">{{ users.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="users.data().conteudo"
+    [trackBy]="trackById"
+    [caption]="users.loading() ? 'Carregando...' : ''"
+    emptyMessage="Nenhum usuário cadastrado."
+  >
+    <ng-template appTableCell="nome" let-user>
+      <strong>{{ user.nome }}</strong>
+      <small class="muted">{{ user.login }} · {{ user.email }}</small>
+    </ng-template>
+    <ng-template appTableCell="perfis" let-user>
+      @for (perfil of user.perfis; track perfil) {
+        <span class="chip">{{ profileLabel[perfil] }}</span>
+      }
+    </ng-template>
+    <ng-template appTableCell="ativo" let-user>
+      <app-status-badge [value]="user.ativo ? 'ATIVO' : 'INATIVO'" />
+    </ng-template>
+    <ng-template appTableCell="ultimoLogin" let-user>
+      {{ user.ultimoLogin ? (user.ultimoLogin | date: 'dd/MM/yyyy HH:mm') : 'Nunca' }}
+    </ng-template>
+    <ng-template appTableCell="action" let-user>
+      <button type="button" class="secondary-button" (click)="toggle(user)">
+        {{ user.ativo ? 'Desativar' : 'Ativar' }}
+      </button>
+    </ng-template>
+  </app-data-table>
+
+  <app-pagination
+    [page]="users.data().pagina"
+    [totalPages]="users.data().totalPaginas"
+    [total]="users.data().totalElementos"
+    (pageChange)="page.set($event)"
+  />
+</app-page>

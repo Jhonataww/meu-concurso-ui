@@ -1,0 +1,60 @@
+<app-header heading="Simulados">
+  @if (staff()) {
+    <a routerLink="/simulados/novo" class="icon-button" aria-label="Novo simulado">
+      <app-icon name="plus" />
+    </a>
+  }
+</app-header>
+
+<app-page>
+  @if (simulados.error()) {
+    <app-alert type="error">{{ simulados.error() }}</app-alert>
+  }
+
+  @if (staff()) {
+    <select
+      class="input filter"
+      aria-label="Situação"
+      (change)="setStatus($any($event.target).value)"
+    >
+      <option value="">Todas as situações</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  }
+
+  <app-data-table
+    [columns]="columns()"
+    [rows]="simulados.data().conteudo"
+    [trackBy]="trackById"
+    [caption]="simulados.loading() ? 'Carregando...' : ''"
+    emptyMessage="Nenhum simulado disponível."
+  >
+    <ng-template appTableCell="nome" let-simulado>
+      <strong>{{ simulado.nome }}</strong>
+      <small class="muted">{{ typeLabel[simulado.tipo] }}</small>
+    </ng-template>
+    <ng-template appTableCell="tempo" let-simulado>
+      {{ simulado.tempoLimiteMinutos ? simulado.tempoLimiteMinutos + ' min' : 'Livre' }}
+    </ng-template>
+    <ng-template appTableCell="status" let-simulado>
+      <app-status-badge [value]="simulado.status" />
+    </ng-template>
+    <ng-template appTableCell="disponivelFim" let-simulado>
+      {{
+        simulado.disponivelFim ? (simulado.disponivelFim | date: 'dd/MM/yyyy HH:mm') : 'Sem prazo'
+      }}
+    </ng-template>
+    <ng-template appTableCell="action" let-simulado>
+      <a class="primary-button" [routerLink]="['/simulados', simulado.id]">Abrir</a>
+    </ng-template>
+  </app-data-table>
+
+  <app-pagination
+    [page]="simulados.data().pagina"
+    [totalPages]="simulados.data().totalPaginas"
+    [total]="simulados.data().totalElementos"
+    (pageChange)="page.set($event)"
+  />
+</app-page>

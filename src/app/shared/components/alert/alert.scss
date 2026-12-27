@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+:host(.error) {
+  background: #fbe9e8;
+  color: #8a1f19;
+}
+
+:host(.success) {
+  background: #e9f3e3;
+  color: #3b6226;
+}
+
+:host(.info) {
+  background: #e4f2fa;
+  color: #14597e;
+}

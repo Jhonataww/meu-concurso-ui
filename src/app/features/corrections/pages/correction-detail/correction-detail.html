@@ -1,0 +1,65 @@
+<app-header heading="Correção" backTo="/correcoes" />
+
+<app-page>
+  @if (attempt.error()) {
+    <app-alert type="error">{{ attempt.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+
+  @if (attempt.data(); as current) {
+    <div class="toolbar">
+      <h2>{{ current.nomeSimulado }}</h2>
+      <app-status-badge [value]="current.status" />
+    </div>
+
+    @for (question of manual(); track question.idResposta) {
+      <article class="card section">
+        <small class="muted">Questão {{ question.ordem }} · {{ question.disciplina }}</small>
+        <p class="text">{{ question.enunciado }}</p>
+        <p class="text answer">{{ question.respostaTexto || 'Sem resposta.' }}</p>
+
+        @if (question.correta === undefined || question.correta === null) {
+          <label class="field">
+            <span class="muted">Comentário para o aluno</span>
+            <textarea
+              class="input"
+              [ngModel]="feedback()[question.idResposta] ?? ''"
+              (ngModelChange)="setFeedback(question, $event)"
+            ></textarea>
+          </label>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="danger-button"
+              [disabled]="busy()"
+              (click)="grade(question, false)"
+            >
+              Marcar como errada
+            </button>
+            <button
+              type="button"
+              class="primary-button"
+              [disabled]="busy()"
+              (click)="grade(question, true)"
+            >
+              Marcar como certa
+            </button>
+          </div>
+        } @else {
+          <app-alert [type]="question.correta ? 'success' : 'error'">
+            {{ question.correta ? 'Corrigida como certa.' : 'Corrigida como errada.' }}
+            @if (question.feedbackCorrecao) {
+              {{ question.feedbackCorrecao }}
+            }
+          </app-alert>
+        }
+      </article>
+    } @empty {
+      <p class="muted">Esta tentativa não possui questões de correção manual.</p>
+    }
+  } @else if (attempt.loading()) {
+    <p class="muted">Carregando...</p>
+  }
+</app-page>

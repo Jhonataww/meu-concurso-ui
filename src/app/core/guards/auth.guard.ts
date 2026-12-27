@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, RouterStateSnapshot } from '@angular/router';
 import { map } from 'rxjs';
+import { Perfil } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 
 const requireSession = (state: RouterStateSnapshot) => {
@@ -25,3 +26,10 @@ export const guestGuard: CanActivateFn = () => {
     .ensureSession()
     .pipe(map((valid) => !valid || router.createUrlTree(['/'])));
 };
+
+export const roleGuard =
+  (...perfis: Perfil[]): CanActivateFn =>
+  () => {
+    const router = inject(Router);
+    return inject(AuthService).hasAnyRole(perfis) || router.createUrlTree(['/']);
+  };

@@ -1,18 +1,27 @@
 <app-header heading="Questões">
+  @if (staff()) {
+    <a routerLink="/questoes/nova" class="icon-button" aria-label="Nova questão">
+      <app-icon name="plus" />
+    </a>
+  }
   <button type="button" class="icon-button" aria-label="Limpar filtros" (click)="state.clear()">
     <app-icon name="clear" />
   </button>
 </app-header>
 
 <app-page>
+  @if (questions.error()) {
+    <app-alert type="error">{{ questions.error() }}</app-alert>
+  }
+
   <app-search-bar
     [value]="filters().query"
     (valueChange)="state.update({ query: $event })"
-    (search)="search()"
+    (searched)="search()"
   />
 
   <app-discipline-filter
-    [disciplines]="catalog.disciplines"
+    [disciplines]="disciplines()"
     [selected]="filters().disciplines"
     (selectedChange)="selectDisciplines($event)"
   />
@@ -20,27 +29,38 @@
   <app-grid>
     <app-filter-section
       heading="Conteúdo"
-      [options]="contents()"
-      [selected]="filters().contents"
-      (selectedChange)="selectContents($event)"
+      [options]="subjects()"
+      [selected]="filters().subjects"
+      (selectedChange)="state.update({ subjects: $event })"
     />
 
     <app-filter-section
-      heading="Tópico Específico"
-      [options]="topics()"
-      [selected]="filters().topics"
-      (selectedChange)="state.update({ topics: $event })"
+      heading="Dificuldade"
+      [options]="difficulties"
+      [selected]="filters().difficulties"
+      (selectedChange)="state.update({ difficulties: $event })"
     />
 
     <app-filter-section
-      heading="Tag"
-      [options]="catalog.tags"
-      [selected]="filters().tags"
-      (selectedChange)="state.update({ tags: $event })"
+      heading="Prova"
+      [options]="contestOptions()"
+      [selected]="filters().contests"
+      (selectedChange)="state.update({ contests: $event })"
     />
+
+    @if (staff()) {
+      <app-filter-section
+        heading="Situação"
+        [options]="statuses"
+        [selected]="filters().statuses"
+        (selectedChange)="state.update({ statuses: $event })"
+      />
+    }
   </app-grid>
 </app-page>
 
 <div class="footer">
-  <button type="button" class="primary-button" (click)="search()">Buscar Questões</button>
+  <button type="button" class="primary-button" [disabled]="questions.loading()" (click)="search()">
+    Buscar Questões
+  </button>
 </div>

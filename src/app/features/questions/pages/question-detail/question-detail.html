@@ -1,41 +1,136 @@
 <app-header heading="Questão" backTo="/questoes" />
 
 <app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+  @if (feedback()) {
+    <app-alert type="success">{{ feedback() }}</app-alert>
+  }
+
   @if (question(); as question) {
-    <fieldset class="card">
-      <legend>{{ question.statement }}</legend>
-      @for (alternative of question.alternatives; track $index) {
-        <label
-          [class.selected]="selected() === $index"
-          [class.correct]="answered() && question.correctIndex === $index"
-        >
-          <input
-            type="radio"
-            name="alternative"
-            [checked]="selected() === $index"
-            [disabled]="answered()"
-            (change)="selected.set($index)"
-          />
-          {{ alternative }}
-        </label>
+    <article class="card section">
+      <div class="meta">
+        <strong>{{ question.disciplina ?? 'Sem disciplina' }}</strong>
+        @if (question.assunto) {
+          <span class="muted">· {{ question.assunto }}</span>
+        }
+        <span class="muted">· {{ difficultyLabel[question.dificuldade] }}</span>
+        @if (staff()) {
+          <app-status-badge [value]="question.status" />
+        }
+      </div>
+
+      @if (question.textoBase) {
+        <p class="text base">{{ question.textoBase }}</p>
       }
-    </fieldset>
+      <p class="text">{{ question.enunciado }}</p>
 
-    @if (answered()) {
-      <p role="status" [class.right]="selected() === question.correctIndex">
-        {{ selected() === question.correctIndex ? 'Resposta certa!' : 'Resposta errada.' }}
-      </p>
+      @if (question.alternativas.length) {
+        <ol class="alternatives">
+          @for (alternative of question.alternativas; track alternative.id) {
+            <li [class.correct]="staff() && alternative.correta">
+              <span class="code">{{ alternative.codigo }}</span>
+              <span>
+                {{ alternative.texto }}
+                @if (staff() && alternative.justificativa) {
+                  <small class="muted">{{ alternative.justificativa }}</small>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (question.fonte) {
+        <small class="muted">Fonte: {{ question.fonte }}</small>
+      }
+    </article>
+
+    @if (staff()) {
+      @if (question.resolucao || question.analiseProfessor) {
+        <section class="card section">
+          @if (question.resolucao) {
+            <h2>Resolução</h2>
+            <p class="text">{{ question.resolucao }}</p>
+          }
+          @if (question.analiseProfessor) {
+            <h2>Análise do professor</h2>
+            <p class="text">{{ question.analiseProfessor }}</p>
+          }
+        </section>
+      }
+
+      <section class="card section">
+        <div class="toolbar">
+          <h2>Análise por IA</h2>
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="analyze()">
+            {{ busy() ? 'Aguarde...' : 'Gerar análise' }}
+          </button>
+        </div>
+        @if (question.analiseIa) {
+          <p class="text">{{ question.analiseIa }}</p>
+          <small class="muted">Modelo: {{ question.modeloIa }}</small>
+        } @else {
+          <p class="muted">Nenhuma análise gerada. O processamento pode levar alguns minutos.</p>
+        }
+      </section>
+
+      @if (stats.data(); as stat) {
+        <section class="card section">
+          <h2>Estatísticas</h2>
+          <dl class="stats">
+            <div>
+              <dt>Respostas</dt>
+              <dd>{{ stat.qtRespostas }}</dd>
+            </div>
+            <div>
+              <dt>Acertos</dt>
+              <dd>{{ stat.qtAcertos }}</dd>
+            </div>
+            <div>
+              <dt>Erros</dt>
+              <dd>{{ stat.qtErros }}</dd>
+            </div>
+            <div>
+              <dt>Em branco</dt>
+              <dd>{{ stat.qtNaoRespondidas }}</dd>
+            </div>
+            <div>
+              <dt>Aproveitamento</dt>
+              <dd>{{ stat.pcAcerto ?? 0 }}%</dd>
+            </div>
+          </dl>
+        </section>
+      }
+
+      <div class="form-actions">
+        <a class="secondary-button" [routerLink]="['/questoes', question.id, 'editar']">Editar</a>
+        @if (question.status === 'RASCUNHO') {
+          <button type="button" class="primary-button" [disabled]="busy()" (click)="publish()">
+            Publicar
+          </button>
+        }
+        @if (question.status === 'PUBLICADA') {
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="deactivate()">
+            Inativar
+          </button>
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="annul()">
+            Anular
+          </button>
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="newVersion()">
+            Nova versão
+          </button>
+        }
+        <button type="button" class="danger-button" [disabled]="busy()" (click)="remove()">
+          Excluir
+        </button>
+      </div>
     }
-
-    <button
-      type="button"
-      class="primary-button"
-      [disabled]="selected() === null || answered()"
-      (click)="answered.set(true)"
-    >
-      Responder
-    </button>
-  } @else {
-    <p>Questão não encontrada.</p>
+  } @else if (loaded.loading()) {
+    <p class="muted">Carregando...</p>
   }
 </app-page>

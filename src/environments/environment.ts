@@ -1,4 +1,4 @@
 export const environment = {
   apiUrl: '/api',
-  useMockAuth: true,
+  useMockAuth: false,
 };

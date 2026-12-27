@@ -1,0 +1,111 @@
+<div class="bar card">
+  <span>Respondidas: {{ answered() }} de {{ questions().length }}</span>
+  @if (clock()) {
+    <strong [class.urgent]="(remaining() ?? 0) < 60" aria-label="Tempo restante">{{
+      clock()
+    }}</strong>
+  }
+</div>
+
+@if (error()) {
+  <app-alert type="error">{{ error() }}</app-alert>
+}
+
+<nav class="map" aria-label="Questões">
+  @for (question of questions(); track question.idQuestao; let position = $index) {
+    <button
+      type="button"
+      [class.active]="position === index()"
+      [class.done]="isAnswered(question)"
+      [attr.aria-current]="position === index() ? 'step' : null"
+      (click)="go(position)"
+    >
+      {{ position + 1 }}
+    </button>
+  }
+</nav>
+
+@if (current(); as question) {
+  <article class="card section">
+    <small class="muted">
+      Questão {{ index() + 1 }} de {{ questions().length }}
+      @if (question.disciplina) {
+        · {{ question.disciplina }}
+      }
+    </small>
+
+    @if (question.textoBase) {
+      <p class="text base">{{ question.textoBase }}</p>
+    }
+    <p class="text">{{ question.enunciado }}</p>
+
+    @if (question.tipo === 'DISCURSIVA') {
+      <textarea
+        class="input"
+        aria-label="Sua resposta"
+        [ngModel]="currentDraft()?.text"
+        (ngModelChange)="edit(question, $event)"
+        (blur)="save(question)"
+      ></textarea>
+    } @else {
+      <ul
+        class="alternatives"
+        [attr.aria-label]="multiple(question) ? 'Selecione uma ou mais' : 'Selecione uma'"
+      >
+        @for (alternative of question.alternativas; track alternative.id) {
+          <li>
+            <label [class.selected]="isSelected(question, alternative.id)">
+              <input
+                [type]="multiple(question) ? 'checkbox' : 'radio'"
+                [name]="'question-' + question.idQuestao"
+                [checked]="isSelected(question, alternative.id)"
+                (change)="choose(question, alternative.id)"
+              />
+              <span class="code">{{ alternative.codigo }}</span>
+              <span>{{ alternative.texto }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="status muted" aria-live="polite">
+      @if (saving()) {
+        Salvando...
+      } @else if (currentDraft()?.saved && isAnswered(question)) {
+        Resposta salva.
+      }
+    </div>
+
+    <div class="form-actions">
+      @if (isAnswered(question)) {
+        <button type="button" class="secondary-button" (click)="clear(question)">
+          Limpar resposta
+        </button>
+      }
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="index() === 0"
+        (click)="go(index() - 1)"
+      >
+        Anterior
+      </button>
+      @if (index() < questions().length - 1) {
+        <button type="button" class="primary-button" (click)="go(index() + 1)">Próxima</button>
+      } @else {
+        <button type="button" class="primary-button" [disabled]="saving()" (click)="finish()">
+          Finalizar
+        </button>
+      }
+    </div>
+  </article>
+}
+
+@if (questions().length > 1 && index() < questions().length - 1) {
+  <div class="form-actions">
+    <button type="button" class="secondary-button" [disabled]="saving()" (click)="finish()">
+      Finalizar simulado
+    </button>
+  </div>
+}

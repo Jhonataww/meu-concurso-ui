@@ -1,0 +1,82 @@
+<app-header heading="Estatísticas" />
+
+<app-page>
+  @if (staff()) {
+    <div class="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'attempts'"
+        [class.active]="tab() === 'attempts'"
+        (click)="tab.set('attempts')"
+      >
+        Minhas tentativas
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'questions'"
+        [class.active]="tab() === 'questions'"
+        (click)="tab.set('questions')"
+      >
+        Por questão
+      </button>
+    </div>
+  }
+
+  @if (tab() === 'attempts') {
+    <div class="period">
+      <app-date-input label="De" [max]="to()" [(ngModel)]="from" />
+      <app-date-input label="Até" [min]="from()" [(ngModel)]="to" />
+    </div>
+
+    @if (attempts.error()) {
+      <app-alert type="error">{{ attempts.error() }}</app-alert>
+    }
+
+    <app-data-table
+      [columns]="attemptColumns"
+      [rows]="filtered()"
+      [trackBy]="trackAttempt"
+      emptyMessage="Nenhuma tentativa no período."
+    >
+      <ng-template appTableCell="inicio" let-attempt>{{
+        attempt.inicio | date: 'dd/MM/yy HH:mm'
+      }}</ng-template>
+      <ng-template appTableCell="status" let-attempt
+        ><app-status-badge [value]="attempt.status"
+      /></ng-template>
+      <ng-template appTableCell="percentual" let-attempt>
+        {{ attempt.percentual === null ? '—' : attempt.percentual + '%' }}
+      </ng-template>
+      <ng-template appTableCell="action" let-attempt>
+        <a class="link-button" [routerLink]="['/tentativas', attempt.id]">Ver</a>
+      </ng-template>
+    </app-data-table>
+  } @else {
+    @if (questionStats.error()) {
+      <app-alert type="error">{{ questionStats.error() }}</app-alert>
+    }
+
+    <app-data-table
+      [columns]="questionColumns"
+      [rows]="questionStats.data().conteudo"
+      [trackBy]="trackQuestion"
+      emptyMessage="Nenhuma questão respondida ainda."
+    >
+      <ng-template appTableCell="pcAcerto" let-stat>
+        {{ stat.pcAcerto === null ? '—' : stat.pcAcerto + '%' }}
+      </ng-template>
+      <ng-template appTableCell="action" let-stat>
+        <a class="link-button" [routerLink]="['/questoes', stat.idQuestao]">Ver</a>
+      </ng-template>
+    </app-data-table>
+
+    <app-pagination
+      [page]="questionStats.data().pagina"
+      [totalPages]="questionStats.data().totalPaginas"
+      [total]="questionStats.data().totalElementos"
+      (pageChange)="page.set($event)"
+    />
+  }
+</app-page>

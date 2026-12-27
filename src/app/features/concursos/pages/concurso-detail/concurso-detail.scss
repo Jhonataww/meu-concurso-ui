@@ -1,0 +1,30 @@
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 12px;
+  margin: 0;
+
+  dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+strong {
+  color: var(--primary);
+  font-size: 0.75rem;
+}
+
+p {
+  margin: 0;
+}

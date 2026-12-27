@@ -1,0 +1,87 @@
+<app-header heading="Novo usuário" backTo="/usuarios" />
+
+<app-page>
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+
+  <form class="card section" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <app-field
+        label="Nome"
+        controlId="nome"
+        [required]="true"
+        [error]="fieldError(form.controls.nome)"
+      >
+        <input id="nome" class="input" formControlName="nome" autocomplete="off" />
+      </app-field>
+
+      <app-field
+        label="Login"
+        controlId="login"
+        [required]="true"
+        [error]="fieldError(form.controls.login)"
+        hint="Letras, números, ponto, hífen e sublinhado."
+      >
+        <input
+          id="login"
+          class="input"
+          formControlName="login"
+          autocomplete="off"
+          autocapitalize="none"
+        />
+      </app-field>
+
+      <app-field
+        label="E-mail"
+        controlId="email"
+        [required]="true"
+        [error]="fieldError(form.controls.email)"
+      >
+        <input id="email" type="email" class="input" formControlName="email" autocomplete="off" />
+      </app-field>
+
+      <app-field
+        label="Senha inicial"
+        controlId="senha"
+        [required]="true"
+        [error]="fieldError(form.controls.senha)"
+        hint="Mínimo de 8 caracteres, com letras e números."
+      >
+        <input
+          id="senha"
+          type="password"
+          class="input"
+          formControlName="senha"
+          autocomplete="new-password"
+        />
+      </app-field>
+
+      <fieldset class="wide">
+        <legend>Perfis de acesso</legend>
+        @for (profile of profiles; track profile.value) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="hasProfile(profile.value)"
+              (change)="toggleProfile(profile.value)"
+            />
+            {{ profile.label }}
+          </label>
+        }
+        @if (fieldError(form.controls.perfis)) {
+          <small class="error" role="alert">Selecione ao menos um perfil.</small>
+        }
+      </fieldset>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary-button" (click)="router.navigate(['/usuarios'])">
+        Cancelar
+      </button>
+      <button type="submit" class="primary-button" [disabled]="saving()">
+        {{ saving() ? 'Salvando...' : 'Criar usuário' }}
+      </button>
+    </div>
+  </form>
+</app-page>

@@ -1,0 +1,21 @@
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.answer {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--chip);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

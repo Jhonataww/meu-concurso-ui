@@ -5,7 +5,7 @@
       <span>MEU Concurso</span>
     </div>
   }
-  @for (item of items; track item.link) {
+  @for (item of items(); track item.link) {
     <a
       [routerLink]="item.link"
       routerLinkActive="active"
@@ -16,5 +16,11 @@
       <span class="symbol"><app-icon [name]="item.icon" /></span>
       <span>{{ item.label }}</span>
     </a>
+  }
+  @if (side()) {
+    <button type="button" class="signout" (click)="logout()">
+      <span class="symbol"><app-icon name="logout" /></span>
+      <span>Sair</span>
+    </button>
   }
 </nav>

@@ -6,7 +6,13 @@ import { AuthApi } from './auth-api';
 const ACCESS_TOKEN_LIFETIME = 15 * 60 * 1000;
 const REFRESH_PREFIX = 'mock-refresh.';
 
-const ADMIN: AuthUser = { id: '1', name: 'Marcela Briglia Franco', username: 'admin' };
+const ADMIN: AuthUser = {
+  id: '1',
+  name: 'Administrador',
+  username: 'admin',
+  email: 'admin@meuconcurso.local',
+  perfis: ['ADMIN'],
+};
 
 @Injectable()
 export class MockAuthApi extends AuthApi {
@@ -27,6 +33,22 @@ export class MockAuthApi extends AuthApi {
   }
 
   logout(): Observable<void> {
+    return of(undefined);
+  }
+
+  changePassword(): Observable<void> {
+    return of(undefined);
+  }
+
+  forgotPassword(): Observable<void> {
+    return of(undefined);
+  }
+
+  validateResetToken(token: string): Observable<boolean> {
+    return of(token === 'valido');
+  }
+
+  resetPassword(): Observable<void> {
     return of(undefined);
   }
 

@@ -1,0 +1,125 @@
+<app-header heading="Prova" backTo="/provas" />
+
+<app-page>
+  @if (loaded.error()) {
+    <app-alert type="error">{{ loaded.error() }}</app-alert>
+  }
+  @if (error()) {
+    <app-alert type="error">{{ error() }}</app-alert>
+  }
+  @if (feedback()) {
+    <app-alert type="success">{{ feedback() }}</app-alert>
+  }
+
+  @if (contest(); as contest) {
+    <article class="card section">
+      <div class="toolbar">
+        <h2>{{ contest.nome }}</h2>
+        @if (staff()) {
+          <app-status-badge [value]="contest.status" />
+        }
+      </div>
+      <dl>
+        <div>
+          <dt>Tipo</dt>
+          <dd>{{ typeLabel[contest.tipo] }}</dd>
+        </div>
+        @if (contest.banca) {
+          <div>
+            <dt>Banca</dt>
+            <dd>{{ contest.banca }}</dd>
+          </div>
+        }
+        @if (contest.orgao) {
+          <div>
+            <dt>Órgão</dt>
+            <dd>{{ contest.orgao }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Ano da prova</dt>
+          <dd>{{ contest.anoProva }}</dd>
+        </div>
+        @if (contest.edital) {
+          <div>
+            <dt>Edital</dt>
+            <dd>{{ contest.edital }}</dd>
+          </div>
+        }
+        @if (contest.dataProva) {
+          <div>
+            <dt>Data</dt>
+            <dd>{{ contest.dataProva }}</dd>
+          </div>
+        }
+      </dl>
+      @if (contest.descricao) {
+        <p class="muted">{{ contest.descricao }}</p>
+      }
+      @if (contest.urlEdital) {
+        <a class="link-button" [href]="contest.urlEdital" target="_blank" rel="noopener noreferrer">
+          Abrir edital
+        </a>
+      }
+    </article>
+
+    @if (staff()) {
+      <div class="form-actions">
+        <a class="secondary-button" [routerLink]="['/provas', contest.id, 'editar']">Editar</a>
+        <a
+          class="secondary-button"
+          [routerLink]="['/questoes/nova']"
+          [queryParams]="{ concurso: contest.id }"
+        >
+          Nova questão
+        </a>
+        @if (contest.status === 'RASCUNHO') {
+          <button type="button" class="primary-button" [disabled]="busy()" (click)="publish()">
+            Publicar
+          </button>
+        }
+        @if (contest.status === 'PUBLICADO') {
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="close()">
+            Encerrar
+          </button>
+        }
+        @if (contest.status !== 'ARQUIVADO') {
+          <button type="button" class="secondary-button" [disabled]="busy()" (click)="archive()">
+            Arquivar
+          </button>
+        }
+        <button type="button" class="danger-button" [disabled]="busy()" (click)="remove()">
+          Excluir
+        </button>
+      </div>
+    }
+
+    <app-data-table
+      [columns]="columns()"
+      [rows]="questions.data().conteudo"
+      [trackBy]="trackById"
+      caption="Questões da prova"
+      emptyMessage="Nenhuma questão cadastrada nesta prova."
+    >
+      <ng-template appTableCell="enunciado" let-question>
+        <strong>{{ question.disciplina ?? 'Sem disciplina' }}</strong>
+        <div>{{ excerpt(question.enunciado) }}</div>
+      </ng-template>
+      <ng-template appTableCell="status" let-question>
+        <app-status-badge [value]="question.status" />
+      </ng-template>
+      <ng-template appTableCell="action" let-question>
+        <a class="primary-button" [routerLink]="['/questoes', question.id]">Ver</a>
+      </ng-template>
+    </app-data-table>
+
+    <app-pagination
+      [page]="questions.data().pagina"
+      [totalPages]="questions.data().totalPaginas"
+      [total]="questions.data().totalElementos"
+      (pageChange)="page.set($event)"
+    />
+  } @else if (loaded.loading()) {
+    <p class="muted">Carregando...</p>
+  }
+</app-page>

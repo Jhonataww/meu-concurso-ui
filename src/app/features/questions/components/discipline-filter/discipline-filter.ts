@@ -1,5 +1,5 @@
 import { Component, input, model } from '@angular/core';
-import { Discipline } from '../../../../core/models/filter.model';
+import { FilterOption } from '../../models/question-filters.model';
 import { FilterSection } from '../filter-section/filter-section';
 
 @Component({
@@ -9,7 +9,7 @@ import { FilterSection } from '../filter-section/filter-section';
   styleUrl: './discipline-filter.scss',
 })
 export class DisciplineFilter {
-  readonly disciplines = input.required<Discipline[]>();
+  readonly disciplines = input.required<FilterOption[]>();
   readonly selected = model<string[]>([]);
 
   protected selectAll(): void {
