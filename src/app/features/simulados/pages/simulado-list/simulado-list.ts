@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SimuladoApi } from '../../../../core/api/simulado.api';
 import { remote } from '../../../../core/http/remote';
@@ -50,7 +50,10 @@ export class SimuladoList {
   protected readonly staff = inject(AuthService).isStaff;
   protected readonly typeLabel: Record<string, string> = TIPO_SIMULADO_LABEL;
   protected readonly statuses = STATUSES;
-  protected readonly status = signal<StatusSimulado | ''>('');
+  readonly situacao = input<string>('');
+  protected readonly status = linkedSignal<StatusSimulado | ''>(
+    () => this.situacao() as StatusSimulado | '',
+  );
   protected readonly page = signal(0);
 
   protected readonly simulados = remote(

@@ -1,4 +1,10 @@
-<app-header heading="Resultados" backTo="/questoes" />
+<app-header heading="Resultados" backTo="/questoes">
+  @if (staff()) {
+    <a routerLink="/questoes/nova" class="icon-button" aria-label="Nova questão">
+      <app-icon name="plus" />
+    </a>
+  }
+</app-header>
 
 <app-page>
   @if (questions.error()) {

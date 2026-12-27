@@ -1,4 +1,7 @@
-<a [routerLink]="link()" [style.background]="color()">
+<a [routerLink]="link()" [queryParams]="params()" [style.background]="color()">
   <app-icon [name]="icon()" />
   <span>{{ label() }}</span>
+  @if (count() !== null) {
+    <strong class="count" [attr.aria-label]="count() + ' itens'">{{ count() }}</strong>
+  }
 </a>

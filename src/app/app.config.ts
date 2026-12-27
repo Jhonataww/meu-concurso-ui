@@ -7,6 +7,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { feedbackInterceptor } from './core/interceptors/feedback.interceptor';
 import { AuthApi } from './core/services/auth-api';
 import { HttpAuthApi } from './core/services/http-auth-api';
 import { MockAuthApi } from './core/services/mock-auth-api';
@@ -19,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     provideRouter(routes, withComponentInputBinding()),
     provideClientHydration(),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([feedbackInterceptor, authInterceptor])),
     { provide: AuthApi, useClass: environment.useMockAuth ? MockAuthApi : HttpAuthApi },
   ],
 };

@@ -1,0 +1,116 @@
+:host {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: block;
+  max-width: 100%;
+  padding: 16px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(24rem, calc(100vw - 32px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px 10px 12px;
+  border-radius: 12px;
+  background: var(--text);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(23 33 43 / 28%);
+  font-size: 0.9rem;
+  pointer-events: auto;
+  animation: enter 0.25s ease-out;
+  border-left: 5px solid var(--muted);
+
+  &.success {
+    border-left-color: var(--success);
+  }
+
+  &.error {
+    border-left-color: var(--error);
+  }
+
+  &.warning {
+    border-left-color: var(--orange);
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #fff;
+
+  app-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.success .mark {
+  background: var(--success);
+}
+
+.error .mark {
+  background: var(--error);
+}
+
+.warning .mark {
+  background: var(--orange);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.8;
+
+  app-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 959px) {
+  :host {
+    bottom: 64px;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

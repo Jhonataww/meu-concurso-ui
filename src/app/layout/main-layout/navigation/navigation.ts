@@ -25,29 +25,45 @@ export class Navigation {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  private readonly main: NavigationItem[] = [
-    { label: 'Questões', link: '/questoes', icon: 'questions' },
-    { label: 'Estatísticas', link: '/estatisticas', icon: 'chart' },
+  private readonly catalog: NavigationItem[] = [
     { label: 'Home', link: '/', icon: 'home', highlighted: true },
-    { label: 'Material Extra', link: '/material-extra', icon: 'book' },
-    { label: 'Turmas', link: '/turmas', icon: 'users' },
-  ];
-
-  private readonly extra: NavigationItem[] = [
+    { label: 'Questões', link: '/questoes', icon: 'questions' },
     { label: 'Simulados', link: '/simulados', icon: 'exam' },
     { label: 'Provas', link: '/provas', icon: 'folder' },
     { label: 'Correções', link: '/correcoes', icon: 'edit', perfis: ['ADMIN', 'PROFESSOR'] },
     { label: 'Usuários', link: '/usuarios', icon: 'user', perfis: ['ADMIN'] },
+    { label: 'Estatísticas', link: '/estatisticas', icon: 'chart' },
+    { label: 'Material Extra', link: '/material-extra', icon: 'book' },
+    { label: 'Turmas', link: '/turmas', icon: 'users' },
     { label: 'Perfil', link: '/perfil', icon: 'shield' },
   ];
 
+  private readonly bottomByProfile: Record<Perfil, string[]> = {
+    ALUNO: ['/questoes', '/simulados', '/', '/estatisticas', '/perfil'],
+    PROFESSOR: ['/questoes', '/simulados', '/', '/correcoes', '/provas'],
+    ADMIN: ['/questoes', '/simulados', '/', '/correcoes', '/usuarios'],
+  };
+
+  private readonly profile = computed<Perfil>(() => {
+    const perfis = this.auth.perfis();
+    return perfis.includes('ADMIN')
+      ? 'ADMIN'
+      : perfis.includes('PROFESSOR')
+        ? 'PROFESSOR'
+        : 'ALUNO';
+  });
+
   protected readonly items = computed(() => {
-    if (!this.side()) {
-      return this.main;
+    const allowed = this.catalog.filter(
+      (item) => !item.perfis || this.auth.hasAnyRole(item.perfis),
+    );
+
+    if (this.side()) {
+      return allowed;
     }
 
-    const allowed = this.extra.filter((item) => !item.perfis || this.auth.hasAnyRole(item.perfis));
-    return [...this.main.slice(0, 3), ...allowed, ...this.main.slice(3)];
+    const links = this.bottomByProfile[this.profile()];
+    return links.map((link) => allowed.find((item) => item.link === link)!);
   });
 
   protected logout(): void {

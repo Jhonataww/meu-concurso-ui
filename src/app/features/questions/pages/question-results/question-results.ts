@@ -6,6 +6,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { Alert } from '../../../../shared/components/alert/alert';
 import { DataTable } from '../../../../shared/components/data-table/data-table';
 import { TableColumn } from '../../../../shared/components/data-table/data-table.model';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { Header } from '../../../../shared/components/header/header';
 import { Page } from '../../../../shared/components/page/page';
 import { Pagination } from '../../../../shared/components/pagination/pagination';
@@ -19,7 +20,7 @@ const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-question-results',
-  imports: [Alert, DataTable, Header, Page, Pagination, RouterLink, StatusBadge, TableCell],
+  imports: [Alert, DataTable, Header, Icon, Page, Pagination, RouterLink, StatusBadge, TableCell],
   templateUrl: './question-results.html',
   styleUrl: './question-results.scss',
 })

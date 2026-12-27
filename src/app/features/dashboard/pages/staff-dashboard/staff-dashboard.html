@@ -1,0 +1,71 @@
+<app-dashboard-header [subtitle]="admin() ? 'Painel de administração' : 'Painel do professor'" />
+
+<app-page>
+  <app-search-bar
+    placeholder="Buscar nas questões..."
+    [(value)]="query"
+    (searched)="search($event)"
+  />
+
+  <section aria-labelledby="create-title">
+    <h2 id="create-title">Criar</h2>
+    <div class="cards">
+      <app-dashboard-card
+        label="Nova questão"
+        icon="plus"
+        link="/questoes/nova"
+        color="var(--orange)"
+      />
+      <app-dashboard-card label="Novo simulado" icon="exam" link="/simulados/novo" />
+      <app-dashboard-card label="Nova prova" icon="folder" link="/provas/novo" />
+      @if (admin()) {
+        <app-dashboard-card label="Novo usuário" icon="user" link="/usuarios/novo" />
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="todo-title">
+    <h2 id="todo-title">Para resolver</h2>
+    <div class="cards">
+      <app-dashboard-card
+        label="Publicar questões"
+        icon="list"
+        link="/questoes/resultados"
+        [params]="{ situacoes: 'RASCUNHO' }"
+        [count]="overview.totals().draftQuestions"
+        color="var(--primary)"
+      />
+      <app-dashboard-card
+        label="Publicar simulados"
+        icon="exam"
+        link="/simulados"
+        [params]="{ situacao: 'RASCUNHO' }"
+        [count]="overview.totals().draftSimulados"
+      />
+      <app-dashboard-card
+        label="Corrigir respostas"
+        icon="edit"
+        link="/correcoes"
+        [count]="overview.totals().pending"
+        color="var(--orange)"
+      />
+    </div>
+  </section>
+
+  <section aria-labelledby="browse-title">
+    <h2 id="browse-title">Consultar</h2>
+    <div class="cards">
+      <app-dashboard-card label="Questões" icon="list" link="/questoes" />
+      <app-dashboard-card label="Simulados" icon="grid" link="/simulados" />
+      <app-dashboard-card label="Provas" icon="folder" link="/provas" />
+      <app-dashboard-card label="Estatísticas" icon="calendar" link="/estatisticas" />
+    </div>
+  </section>
+
+  <app-statistics
+    [items]="overview.summary()"
+    heading="Resumo"
+    period="(total)"
+    help="Situação atual do conteúdo cadastrado e das correções pendentes."
+  />
+</app-page>

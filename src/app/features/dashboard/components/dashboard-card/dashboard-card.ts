@@ -13,4 +13,6 @@ export class DashboardCard {
   readonly icon = input.required<IconName>();
   readonly link = input.required<string>();
   readonly color = input('var(--primary)');
+  readonly count = input<number | null>(null);
+  readonly params = input<Record<string, string>>({});
 }

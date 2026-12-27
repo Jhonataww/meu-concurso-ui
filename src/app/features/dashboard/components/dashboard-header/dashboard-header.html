@@ -1,0 +1,26 @@
+<header>
+  <div class="profile">
+    <button
+      type="button"
+      class="avatar"
+      aria-label="Menu do usuário"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ initials() }}
+    </button>
+    @if (menuOpen()) {
+      <div class="menu">
+        <a routerLink="/perfil">Perfil</a>
+        <button type="button" (click)="logout()">Sair</button>
+      </div>
+    }
+  </div>
+  <div class="greeting">
+    <h1>Olá, {{ name() }}</h1>
+    <p>{{ subtitle() }}</p>
+  </div>
+  <a routerLink="/notificacoes" class="icon-button" aria-label="Notificações">
+    <app-icon name="bell" />
+  </a>
+</header>

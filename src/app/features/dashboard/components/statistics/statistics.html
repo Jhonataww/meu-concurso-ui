@@ -1,7 +1,7 @@
 <section aria-labelledby="statistics-title">
   <div class="title">
-    <h2 id="statistics-title">Estatísticas</h2>
-    <span>(últimos 7 dias)</span>
+    <h2 id="statistics-title">{{ heading() }}</h2>
+    <span>{{ period() }}</span>
     <button
       type="button"
       class="icon-button"
@@ -14,7 +14,7 @@
   </div>
 
   @if (helpOpen()) {
-    <p class="help">Resumo do seu desempenho nas questões respondidas nos últimos 7 dias.</p>
+    <p class="help">{{ help() }}</p>
   }
 
   <dl>

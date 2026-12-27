@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router, RouterStateSnapshot } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router, RouterStateSnapshot } from '@angular/router';
 import { map } from 'rxjs';
 import { Perfil } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
@@ -33,3 +33,8 @@ export const roleGuard =
     const router = inject(Router);
     return inject(AuthService).hasAnyRole(perfis) || router.createUrlTree(['/']);
   };
+
+export const roleMatch =
+  (...perfis: Perfil[]): CanMatchFn =>
+  () =>
+    inject(AuthService).hasAnyRole(perfis);
